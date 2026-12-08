@@ -14,6 +14,7 @@ import type { Brand, Paginated, PerfumeCard } from '@/types';
 
 export const metadata: Metadata = { alternates: { canonical: '/' } };
 
+/** Loads a product list for a home-page rail; an empty list if the API fails */
 const list = (path: string) =>
   serverFetch<Paginated<PerfumeCard>>(path, { revalidate: 120 })
     .then((r) => r.data)
@@ -43,6 +44,21 @@ const TRUST = [
   },
 ];
 
+/**
+ * Full-width "All …" button shown only on small phones.
+ * SectionHeading hides its link at that size, so sections add this under their content.
+ */
+function MobileAllLink({ href, label }: { href: string; label: string }) {
+  return (
+    <Link
+      href={href}
+      className="mt-6 flex h-11 items-center justify-center gap-2 border border-navy text-xs font-semibold uppercase tracking-wider hover:bg-navy hover:text-gold xs:hidden"
+    >
+      {label} <ArrowRight size={14} />
+    </Link>
+  );
+}
+
 export default async function HomePage() {
   const [featured, newest, bestSellers, brands, collections, settings] = await Promise.all([
     list('/perfumes?featured=true&sort=featured&limit=8'),
@@ -68,6 +84,7 @@ export default async function HomePage() {
 
   return (
     <>
+      {/* Store details for Google search results */}
       <JsonLd
         data={{
           '@context': 'https://schema.org',
@@ -109,6 +126,7 @@ export default async function HomePage() {
             </div>
           </div>
 
+          {/* Hero picture: first featured/new product with an image, or a gold monogram */}
           {hero ? (
             <Link href={`/perfumes/${hero.slug}`} className="group relative mx-auto w-full max-w-[300px] xs:max-w-sm lg:max-w-md">
               <div className="absolute -right-3 -top-3 h-full w-full border-2 border-gold sm:-right-5 sm:-top-5" />
@@ -163,9 +181,8 @@ export default async function HomePage() {
                 </li>
               ))}
             </ul>
-            <Link href="/collections" className="mt-6 flex h-11 items-center justify-center gap-2 border border-navy text-xs font-semibold uppercase tracking-wider hover:bg-navy hover:text-gold xs:hidden">
-              All collections <ArrowRight size={14} />
-            </Link>
+            {/* Phone-only button (the heading link is hidden on small screens) */}
+            <MobileAllLink href="/collections" label="All collections" />
           </div>
         </section>
       )}
@@ -173,7 +190,7 @@ export default async function HomePage() {
       {/* 3. New Arrivals */}
       <ProductRail eyebrow="Just in" title="New arrivals" href="/perfumes?sort=newest" perfumes={newest} />
 
-      {/* 4. Best Sellers */}
+      {/* 4. Best Sellers — only once something has actually sold */}
       {selling.length > 0 && <ProductRail eyebrow="Customer favourites" title="Best sellers" href="/perfumes?sort=best_selling" perfumes={selling} />}
 
       {/* 5. Gift Sets */}
@@ -204,6 +221,8 @@ export default async function HomePage() {
                 </li>
               ))}
             </ul>
+            {/* Phone-only button (the heading link is hidden on small screens) */}
+            <MobileAllLink href="/brands" label="All brands" />
           </div>
         </section>
       )}

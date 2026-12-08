@@ -23,6 +23,7 @@ import { useCart } from '@/hooks/use-cart';
 import { cn } from '@/lib/utils';
 import type { ProductCollection } from '@/types/collection';
 
+/** Cart icon with a gold badge showing how many items are in the cart */
 function CartButton() {
   const { count } = useCart();
 
@@ -42,6 +43,7 @@ function CartButton() {
   );
 }
 
+/** Text logo: "Norú Luxury." in gold with a white full stop */
 function Logo({ className }: { className?: string }) {
   return (
     <span className={cn('font-serif font-semibold tracking-wide text-gold', className)}>
@@ -61,6 +63,8 @@ export function Navbar({
   const pathname = usePathname();
   const router = useRouter();
   const { user, status, logout } = useAuthStore();
+
+  // Collections grouped into Fragrance / Diffusers / More for the Browse menu
   const groups = useMemo(() => groupCollections(collections), [collections]);
 
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -70,8 +74,12 @@ export function Navbar({
   const userMenuRef = useRef<HTMLDivElement>(null);
   const browseRef = useRef<HTMLLIElement>(null);
 
+  // Highlight "Browse" on any collections page
   const onCollections = pathname === '/collections' || pathname.startsWith('/collections/');
+  // Highlight "Brands" on the brands list and on a single brand's page
+  const onBrands = pathname === '/brands' || pathname.startsWith('/brands/');
 
+  // Close every menu when the page changes
   useEffect(() => {
     setMobileOpen(false);
     setUserMenuOpen(false);
@@ -79,6 +87,7 @@ export function Navbar({
     setMobileBrowseOpen(pathname.startsWith('/collections'));
   }, [pathname]);
 
+  // Stop the page behind the phone menu from scrolling while it's open
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? 'hidden' : '';
     return () => {
@@ -86,6 +95,7 @@ export function Navbar({
     };
   }, [mobileOpen]);
 
+  // Close dropdowns when clicking outside them or pressing Escape
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       const target = e.target as Node;
@@ -116,10 +126,18 @@ export function Navbar({
   const isActive = (href: string) => pathname === href.split('?')[0];
   const isAdmin = user?.role === 'admin';
 
+  // Shared style for desktop menu links (gold underline when active)
   const desktopLink = (active: boolean) =>
     cn(
       'border-b-2 py-1 text-xs font-medium uppercase tracking-[0.15em] transition-colors hover:text-gold',
       active ? 'border-gold text-gold' : 'border-transparent text-white/85',
+    );
+
+  // Shared style for phone menu rows (gold left bar when active)
+  const mobileLink = (active: boolean) =>
+    cn(
+      'flex items-center border-b border-navy/5 px-5 py-4 text-sm font-semibold uppercase tracking-[0.15em]',
+      active ? 'border-l-4 border-l-gold bg-gold/15 text-navy' : 'text-navy hover:text-gold-dark',
     );
 
   return (
@@ -217,6 +235,13 @@ export function Navbar({
               </div>
             )}
           </li>
+
+          {/* Brands — straight link to the All brands page */}
+          <li className="flex h-full items-center">
+            <Link href="/brands" className={desktopLink(onBrands)}>
+              Brands
+            </Link>
+          </li>
         </ul>
 
         <div className="flex items-center gap-1 sm:gap-2">
@@ -287,6 +312,7 @@ export function Navbar({
         className={cn('fixed inset-0 z-50 lg:hidden', mobileOpen ? 'pointer-events-auto' : 'pointer-events-none')}
         aria-hidden={!mobileOpen}
       >
+        {/* Dark backdrop — tap it to close the menu */}
         <div
           onClick={() => setMobileOpen(false)}
           className={cn('absolute inset-0 bg-navy-dark/60 transition-opacity duration-300', mobileOpen ? 'opacity-100' : 'opacity-0')}
@@ -313,13 +339,7 @@ export function Navbar({
           <ul className="flex-1 overflow-y-auto py-2">
             {NAV_LINKS.map((link) => (
               <li key={link.href}>
-                <Link
-                  href={link.href}
-                  className={cn(
-                    'flex items-center border-b border-navy/5 px-5 py-4 text-sm font-semibold uppercase tracking-[0.15em]',
-                    isActive(link.href) ? 'border-l-4 border-l-gold bg-gold/15 text-navy' : 'text-navy hover:text-gold-dark',
-                  )}
-                >
+                <Link href={link.href} className={mobileLink(isActive(link.href))}>
                   {link.label}
                 </Link>
               </li>
@@ -373,14 +393,15 @@ export function Navbar({
               )}
             </li>
 
+            {/* Brands — straight link to the All brands page */}
             <li>
-              <Link
-                href="/cart"
-                className={cn(
-                  'flex items-center border-b border-navy/5 px-5 py-4 text-sm font-semibold uppercase tracking-[0.15em]',
-                  isActive('/cart') ? 'border-l-4 border-l-gold bg-gold/15 text-navy' : 'text-navy hover:text-gold-dark',
-                )}
-              >
+              <Link href="/brands" className={mobileLink(onBrands)}>
+                Brands
+              </Link>
+            </li>
+
+            <li>
+              <Link href="/cart" className={mobileLink(isActive('/cart'))}>
                 Cart
               </Link>
             </li>
